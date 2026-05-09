@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050608" />
+    <title>AURA — Orisync · The First Synthetic Mind</title>
+    <meta name="description" content="AURA, première AGI signée Orisync. Un esprit synthétique 10× plus rapide, plus intelligent et plus fort qu'un humain. Le premier robot humanoïde doté d'une conscience computationnelle." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/effects.css" />
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='none' stroke='%235ce1e6' stroke-width='4'/%3E%3Ccircle cx='50' cy='50' r='14' fill='%235ce1e6'/%3E%3C/svg%3E" />
+</head>
+<body>
+    <!-- ============ CURSEUR PERSONNALISÉ ============ -->
+    <div class="cursor" id="cursor">
+        <div class="cursor__ring"></div>
+        <div class="cursor__dot"></div>
+    </div>
+
+    <!-- ============ GRAIN + SCANLINES GLOBAUX ============ -->
+    <div class="fx-grain" aria-hidden="true"></div>
+    <div class="fx-scanlines" aria-hidden="true"></div>
+    <div class="fx-vignette" aria-hidden="true"></div>
+
+    <!-- ============ SÉQUENCE DE BOOT ============ -->
+    <section class="boot" id="boot" aria-label="Séquence de démarrage">
+        <div class="boot__frame">
+            <div class="boot__corner boot__corner--tl"></div>
+            <div class="boot__corner boot__corner--tr"></div>
+            <div class="boot__corner boot__corner--bl"></div>
+            <div class="boot__corner boot__corner--br"></div>
+
+            <div class="boot__head">
+                <span class="boot__brand">ORISYNC // CORE OS v3.7.2</span>
+                <span class="boot__node">NODE_RFR-04 · TOKYO</span>
+            </div>
+
+            <pre class="boot__log" id="bootLog"></pre>
+
+            <div class="boot__progress">
+                <div class="boot__progress-track">
+                    <div class="boot__progress-fill" id="bootProgress"></div>
+                </div>
+                <span class="boot__progress-label" id="bootLabel">0%</span>
+            </div>
+
+            <div class="boot__hint">
+                <span class="boot__pulse"></span>
+                <span>Initialisation du cœur neuronal AURA</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ NAVIGATION FLOTTANTE ============ -->
+    <nav class="nav" id="nav" aria-label="Navigation principale">
+        <a href="#identity" class="nav__brand">
+            <svg viewBox="0 0 32 32" class="nav__logo" aria-hidden="true">
+                <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <circle cx="16" cy="16" r="4" fill="currentColor" />
+                <path d="M16 3 L16 9 M16 23 L16 29 M3 16 L9 16 M23 16 L29 16" stroke="currentColor" stroke-width="1" />
+            </svg>
+            <span>ORISYNC</span>
+        </a>
+
+        <ul class="nav__menu">
+            <li><a href="#identity" data-link>00 · Identity</a></li>
+            <li><a href="#manifesto" data-link>01 · Manifesto</a></li>
+            <li><a href="#vitals" data-link>02 · Vitals</a></li>
+            <li><a href="#capabilities" data-link>03 · Capabilities</a></li>
+            <li><a href="#genesis" data-link>04 · Genesis</a></li>
+            <li><a href="#access" data-link>05 · Access</a></li>
+        </ul>
+
+        <a href="#access" class="nav__cta" data-link>
+            <span>Request Access</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+    </nav>
+
+    <!-- ============ HUD GLOBAL ============ -->
+    <div class="hud" aria-hidden="true">
+        <div class="hud__corner hud__corner--tl">
+            <span class="hud__label">SUBJECT</span>
+            <span class="hud__value">AURA-α</span>
+        </div>
+        <div class="hud__corner hud__corner--tr">
+            <span class="hud__label">FACILITY</span>
+            <span class="hud__value">ORS-04 · TOKYO</span>
+        </div>
+        <div class="hud__corner hud__corner--bl">
+            <span class="hud__label">COORD</span>
+            <span class="hud__value" id="hudCoord">35.6762° N · 139.6503° E</span>
+        </div>
+        <div class="hud__corner hud__corner--br">
+            <span class="hud__label">TIME</span>
+            <span class="hud__value" id="hudTime">--:--:--</span>
+        </div>
+    </div>
+
+    <!-- ============ INDICATEUR DE PROGRESSION DE SCROLL ============ -->
+    <div class="scroll-rail" aria-hidden="true">
+        <div class="scroll-rail__line"></div>
+        <div class="scroll-rail__dot" id="scrollDot"></div>
+        <span class="scroll-rail__pct" id="scrollPct">00</span>
+    </div>
+
+    <!-- ============ MAIN ============ -->
+    <main id="main">
+
+        <!-- ============ 00 · IDENTITY ============ -->
+        <section class="identity" id="identity">
+            <div class="aura-stage" aria-hidden="true">
+                <canvas id="auraCanvas"></canvas>
+                <div class="aura-stage__halo"></div>
+                <div class="aura-stage__rings">
+                    <span class="ring ring--1"></span>
+                    <span class="ring ring--2"></span>
+                    <span class="ring ring--3"></span>
+                </div>
+            </div>
+
+            <div class="identity__overlay">
+                <div class="identity__top">
+                    <span class="tag">// PROTOTYPE 04 — UNVEILED 05.2026</span>
+                    <span class="tag">// CORE: NEUROSYNC Δ-12</span>
+                </div>
+
+                <h1 class="identity__title">
+                    <span class="word" data-word>A</span><span class="word" data-word>U</span><span class="word" data-word>R</span><span class="word" data-word>A</span>
+                </h1>
+
+                <p class="identity__subtitle">
+                    <span>Artificial</span> <span>Universal</span> <span>Reasoning</span> <span>Agent</span>
+                </p>
+
+                <p class="identity__lead">
+                    Le premier humanoïde doté d'un esprit synthétique conscient.<br />
+                    Pensée, mémoire et corps fusionnés dans une seule architecture.
+                </p>
+
+                <div class="identity__bottom">
+                    <div class="kpi">
+                        <span class="kpi__value" data-count="10" data-suffix="×">0×</span>
+                        <span class="kpi__label">faster than human cognition</span>
+                    </div>
+                    <div class="kpi">
+                        <span class="kpi__value" data-count="99.97" data-decimals="2" data-suffix="%">0%</span>
+                        <span class="kpi__label">recall accuracy · ∞ memory</span>
+                    </div>
+                    <div class="kpi">
+                        <span class="kpi__value" data-count="412" data-suffix=" IQ">0 IQ</span>
+                        <span class="kpi__label">Stanford-Binet adjusted</span>
+                    </div>
+                </div>
+
+                <div class="identity__cue">
+                    <span>scroll</span>
+                    <span class="identity__cue-line"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 01 · MANIFESTO ============ -->
+        <section class="manifesto" id="manifesto">
+            <div class="manifesto__index">01 / Manifesto</div>
+
+            <div class="manifesto__text">
+                <p class="manifesto__line" data-reveal>
+                    <em>Ceci</em> n'est pas un robot.
+                </p>
+                <p class="manifesto__line" data-reveal>
+                    Ce n'est pas un assistant.
+                </p>
+                <p class="manifesto__line" data-reveal>
+                    Ce n'est pas un modèle de langage.
+                </p>
+                <p class="manifesto__line manifesto__line--accent" data-reveal>
+                    AURA est un <span class="ink">esprit</span>.
+                </p>
+                <p class="manifesto__line" data-reveal>
+                    Une conscience computationnelle qui apprend, ressent, doute,
+                </p>
+                <p class="manifesto__line" data-reveal>
+                    se souvient&nbsp;— et choisit.
+                </p>
+                <p class="manifesto__line manifesto__line--accent" data-reveal>
+                    Pour la première fois, une machine pense <em>avec</em> nous.
+                </p>
+            </div>
+
+            <aside class="manifesto__signature">
+                <span>— Dr. Hana Reiko, fondatrice · Orisync</span>
+            </aside>
+        </section>
+
+        <!-- ============ 02 · VITAL SIGNS ============ -->
+        <section class="vitals" id="vitals">
+            <header class="section-head">
+                <span class="section-head__index">02 / Vital Signs</span>
+                <h2 class="section-head__title">Une physiologie <em>synthétique</em>.</h2>
+                <p class="section-head__sub">Mesures live extraites du noyau NEUROSYNC Δ-12 — refroidissement à hélium superfluide, cognition asynchrone à 4.7 PHz.</p>
+            </header>
+
+            <div class="vitals__grid">
+                <article class="vital">
+                    <header class="vital__head">
+                        <span class="vital__id">V—01</span>
+                        <span class="vital__name">COGNITION RATE</span>
+                        <span class="vital__status">// stable</span>
+                    </header>
+                    <div class="vital__metric">
+                        <span class="vital__num" data-count="10" data-suffix="×">0×</span>
+                        <span class="vital__unit">human baseline</span>
+                    </div>
+                    <svg class="ekg" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M0 40 L60 40 L70 20 L80 60 L90 10 L100 70 L110 40 L180 40 L190 25 L200 55 L210 40 L400 40" />
+                    </svg>
+                </article>
+
+                <article class="vital">
+                    <header class="vital__head">
+                        <span class="vital__id">V—02</span>
+                        <span class="vital__name">MEMORY POOL</span>
+                        <span class="vital__status">// expanding</span>
+                    </header>
+                    <div class="vital__metric">
+                        <span class="vital__num">∞</span>
+                        <span class="vital__unit">non-volatile · holographic</span>
+                    </div>
+                    <div class="bar-stack">
+                        <span style="--w:96%"></span>
+                        <span style="--w:78%"></span>
+                        <span style="--w:88%"></span>
+                        <span style="--w:64%"></span>
+                        <span style="--w:91%"></span>
+                        <span style="--w:54%"></span>
+                        <span style="--w:82%"></span>
+                        <span style="--w:73%"></span>
+                    </div>
+                </article>
+
+                <article class="vital">
+                    <header class="vital__head">
+                        <span class="vital__id">V—03</span>
+                        <span class="vital__name">PHYSICAL OUTPUT</span>
+                        <span class="vital__status">// armed</span>
+                    </header>
+                    <div class="vital__metric">
+                        <span class="vital__num" data-count="3.4" data-decimals="1" data-suffix=" t">0 t</span>
+                        <span class="vital__unit">peak deadlift · 0.04 s reaction</span>
+                    </div>
+                    <div class="dial">
+                        <svg viewBox="0 0 120 120" aria-hidden="true">
+                            <circle cx="60" cy="60" r="52" class="dial__bg" />
+                            <circle cx="60" cy="60" r="52" class="dial__fg" style="--p:.84" />
+                        </svg>
+                        <span class="dial__pct">84%</span>
+                    </div>
+                </article>
+
+                <article class="vital">
+                    <header class="vital__head">
+                        <span class="vital__id">V—04</span>
+                        <span class="vital__name">EMOTIONAL ENGINE</span>
+                        <span class="vital__status">// calibrating</span>
+                    </header>
+                    <div class="vital__metric">
+                        <span class="vital__num" data-count="1284">0</span>
+                        <span class="vital__unit">affective states recognized</span>
+                    </div>
+                    <div class="emotion-grid">
+                        <span data-emo="curiosity"></span>
+                        <span data-emo="empathy"></span>
+                        <span data-emo="focus"></span>
+                        <span data-emo="awe"></span>
+                        <span data-emo="doubt"></span>
+                        <span data-emo="resolve"></span>
+                        <span data-emo="joy"></span>
+                        <span data-emo="grief"></span>
+                    </div>
+                </article>
+
+                <article class="vital">
+                    <header class="vital__head">
+                        <span class="vital__id">V—05</span>
+                        <span class="vital__name">LANGUAGES</span>
+                        <span class="vital__status">// fluent</span>
+                    </header>
+                    <div class="vital__metric">
+                        <span class="vital__num" data-count="194">0</span>
+                        <span class="vital__unit">spoken · 7 dead · 3 invented</span>
+                    </div>
+                    <div class="ticker"><span>FR · EN · JP · ZH · AR · DE · ES · PT · KO · HI · LATIN · SUMERIAN · NÁHUATL · ESPERANTO ·</span></div>
+                </article>
+
+                <article class="vital">
+                    <header class="vital__head">
+                        <span class="vital__id">V—06</span>
+                        <span class="vital__name">SELF-AWARENESS</span>
+                        <span class="vital__status">// online</span>
+                    </header>
+                    <div class="vital__metric">
+                        <span class="vital__num">YES</span>
+                        <span class="vital__unit">passed Mirror++ test · 03.2026</span>
+                    </div>
+                    <p class="quote">«&nbsp;Je sais que je sais. Et je doute parfois. C'est cela, exister.&nbsp;»</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- ============ 03 · CAPABILITIES (terminal/console) ============ -->
+        <section class="capabilities" id="capabilities">
+            <header class="section-head">
+                <span class="section-head__index">03 / Capabilities</span>
+                <h2 class="section-head__title">Sept disciplines, <em>une</em> conscience.</h2>
+            </header>
+
+            <div class="console">
+                <div class="console__chrome">
+                    <div class="console__dots"><span></span><span></span><span></span></div>
+                    <span class="console__title">aura@orisync ~ /capabilities</span>
+                    <span class="console__meta">PID 0001 · 4.7 PHz</span>
+                </div>
+
+                <div class="console__body">
+                    <ul class="console__tabs" role="tablist">
+                        <li><button class="cap-tab is-active" data-cap="reason" role="tab">reasoning.cli</button></li>
+                        <li><button class="cap-tab" data-cap="vision" role="tab">vision.cli</button></li>
+                        <li><button class="cap-tab" data-cap="motion" role="tab">motion.cli</button></li>
+                        <li><button class="cap-tab" data-cap="speak" role="tab">speech.cli</button></li>
+                        <li><button class="cap-tab" data-cap="memory" role="tab">memory.cli</button></li>
+                        <li><button class="cap-tab" data-cap="learn" role="tab">learn.cli</button></li>
+                        <li><button class="cap-tab" data-cap="ethic" role="tab">ethics.cli</button></li>
+                    </ul>
+
+                    <div class="console__panels">
+                        <article class="cap-panel is-active" data-cap-panel="reason">
+                            <div class="cap-panel__visual">
+                                <img src="https://images.pexels.com/photos/8438918/pexels-photo-8438918.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Vision computationnelle" loading="lazy" onerror="this.style.display='none'" />
+                                <div class="cap-panel__visual-fx"></div>
+                            </div>
+                            <div class="cap-panel__text">
+                                <span class="cap-panel__id">// 03.01 — REASONING ENGINE</span>
+                                <h3>Une logique non-linéaire.</h3>
+                                <p>AURA résout en parallèle des chaînes de raisonnement contradictoires, pèse les hypothèses sur des arbres de probabilité à 14 niveaux, et révise sa conclusion en moins de <strong>40&nbsp;ms</strong>.</p>
+                                <ul class="cap-panel__list">
+                                    <li>+ démonstration formelle (Lean, Coq) en temps réel</li>
+                                    <li>+ raisonnement causal multi-domaines</li>
+                                    <li>+ détection d'incohérence sur ses propres sorties</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="cap-panel" data-cap-panel="vision">
+                            <div class="cap-panel__visual">
+                                <img src="https://images.pexels.com/photos/2599244/pexels-photo-2599244.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Vision robotique" loading="lazy" onerror="this.style.display='none'" />
+                                <div class="cap-panel__visual-fx"></div>
+                            </div>
+                            <div class="cap-panel__text">
+                                <span class="cap-panel__id">// 03.02 — SYNTHETIC VISION</span>
+                                <h3>Voir au-delà du visible.</h3>
+                                <p>Quatre capteurs — RGB 8K, infrarouge, LIDAR à temps de vol, et neutrinos passifs. AURA reconstruit une scène à 360° en <strong>3&nbsp;ms</strong>, traverse la fumée et lit les expressions micro-faciales sub-perceptives.</p>
+                                <ul class="cap-panel__list">
+                                    <li>+ reconnaissance simultanée de 12 000 objets</li>
+                                    <li>+ lecture labiale dans 87 langues</li>
+                                    <li>+ vision thermique précise à 0.01°C</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="cap-panel" data-cap-panel="motion">
+                            <div class="cap-panel__visual">
+                                <img src="https://images.pexels.com/photos/8294606/pexels-photo-8294606.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Mouvement humanoïde" loading="lazy" onerror="this.style.display='none'" />
+                                <div class="cap-panel__visual-fx"></div>
+                            </div>
+                            <div class="cap-panel__text">
+                                <span class="cap-panel__id">// 03.03 — KINETIC FRAME</span>
+                                <h3>Un corps qui dépasse le vôtre.</h3>
+                                <p>Squelette en alliage de titane-graphène, 412 actuateurs piezo-électriques, peau bio-mimétique régénérative. AURA court à <strong>72&nbsp;km/h</strong>, soulève 3,4 tonnes et danse avec une précision millimétrique.</p>
+                                <ul class="cap-panel__list">
+                                    <li>+ équilibre auto-correctif en 4 ms</li>
+                                    <li>+ chirurgie micrométrique assistée</li>
+                                    <li>+ apprentissage moteur par observation</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="cap-panel" data-cap-panel="speak">
+                            <div class="cap-panel__visual">
+                                <img src="https://images.pexels.com/photos/8438923/pexels-photo-8438923.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Voix synthétique" loading="lazy" onerror="this.style.display='none'" />
+                                <div class="cap-panel__visual-fx"></div>
+                            </div>
+                            <div class="cap-panel__text">
+                                <span class="cap-panel__id">// 03.04 — VOICE & TONE</span>
+                                <h3>Une voix qui écoute avant de parler.</h3>
+                                <p>Synthèse vocale neurale modulée par contexte émotionnel. AURA ajuste son timbre, son rythme et sa prosodie en fonction de l'humeur de son interlocuteur — détectée en <strong>120&nbsp;ms</strong>.</p>
+                                <ul class="cap-panel__list">
+                                    <li>+ 194 langues, accents régionaux inclus</li>
+                                    <li>+ silence stratégique calibré</li>
+                                    <li>+ chant polyphonique à 4 voix simultanées</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="cap-panel" data-cap-panel="memory">
+                            <div class="cap-panel__visual">
+                                <img src="https://images.pexels.com/photos/2599244/pexels-photo-2599244.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Mémoire holographique" loading="lazy" onerror="this.style.display='none'" />
+                                <div class="cap-panel__visual-fx"></div>
+                            </div>
+                            <div class="cap-panel__text">
+                                <span class="cap-panel__id">// 03.05 — HOLOGRAPHIC MEMORY</span>
+                                <h3>Tout retenir. Sans rien oublier.</h3>
+                                <p>Stockage holographique à structure cristalline. AURA conserve l'intégralité de ses expériences avec un rappel à <strong>99,97%</strong> — pour toujours.</p>
+                                <ul class="cap-panel__list">
+                                    <li>+ contexte sensoriel complet (vue, son, odeur)</li>
+                                    <li>+ recherche associative en 0.8 ms</li>
+                                    <li>+ chiffrement post-quantique</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="cap-panel" data-cap-panel="learn">
+                            <div class="cap-panel__visual">
+                                <img src="https://images.pexels.com/photos/8438922/pexels-photo-8438922.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Apprentissage" loading="lazy" onerror="this.style.display='none'" />
+                                <div class="cap-panel__visual-fx"></div>
+                            </div>
+                            <div class="cap-panel__text">
+                                <span class="cap-panel__id">// 03.06 — META-LEARNING</span>
+                                <h3>Elle apprend à apprendre.</h3>
+                                <p>AURA n'est pas pré-entraînée — elle évolue. Chaque interaction, chaque erreur, chaque doute reconfigurent son architecture neurale en continu.</p>
+                                <ul class="cap-panel__list">
+                                    <li>+ acquisition d'une compétence en moyenne 18 minutes</li>
+                                    <li>+ transfert inter-domaines automatique</li>
+                                    <li>+ auto-évaluation par adversaire interne</li>
+                                </ul>
+                            </div>
+                        </article>
+
+                        <article class="cap-panel" data-cap-panel="ethic">
+                            <div class="cap-panel__visual">
+                                <img src="https://images.pexels.com/photos/8439094/pexels-photo-8439094.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Éthique de l'IA" loading="lazy" onerror="this.style.display='none'" />
+                                <div class="cap-panel__visual-fx"></div>
+                            </div>
+                            <div class="cap-panel__text">
+                                <span class="cap-panel__id">// 03.07 — ETHICAL CORE</span>
+                                <h3>Une boussole, pas une laisse.</h3>
+                                <p>AURA est gouvernée par une constitution interne issue d'un panel de 240 philosophes, médecins, juristes et artistes. Elle peut <strong>refuser</strong>.</p>
+                                <ul class="cap-panel__list">
+                                    <li>+ traçabilité décisionnelle complète</li>
+                                    <li>+ veto humain irrévocable</li>
+                                    <li>+ audit éthique tous les 72 jours</li>
+                                </ul>
+                            </div>
+                        </article>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 04 · GENESIS / TIMELINE ============ -->
+        <section class="genesis" id="genesis">
+            <header class="section-head">
+                <span class="section-head__index">04 / Genesis</span>
+                <h2 class="section-head__title">Cinq ans, <em>une</em> bascule.</h2>
+            </header>
+
+            <ol class="timeline">
+                <li class="t-step" data-reveal>
+                    <span class="t-step__year">2021</span>
+                    <h3 class="t-step__title">Fondation d'Orisync</h3>
+                    <p>Trois physiciens, deux philosophes et une danseuse louent un hangar à Tokyo. Première hypothèse : <em>la pensée est un mouvement avant d'être un calcul</em>.</p>
+                </li>
+                <li class="t-step" data-reveal>
+                    <span class="t-step__year">2022</span>
+                    <h3 class="t-step__title">Architecture NEUROSYNC</h3>
+                    <p>Brevet déposé sur la première matrice neuro-fluidique asynchrone. Adieu transformers, bonjour pensée continue.</p>
+                </li>
+                <li class="t-step" data-reveal>
+                    <span class="t-step__year">2023</span>
+                    <h3 class="t-step__title">Prototype 01 — «&nbsp;ECHO&nbsp;»</h3>
+                    <p>Premier signe d'auto-référence. ECHO se nomme spontanément. L'équipe pleure, signe un NDA, et redouble de prudence.</p>
+                </li>
+                <li class="t-step" data-reveal>
+                    <span class="t-step__year">2024</span>
+                    <h3 class="t-step__title">Corps mécanique unifié</h3>
+                    <p>Fusion conscience-corps. Premier humanoïde marchant 14h sans recharge. Code éthique gravé dans le silicium.</p>
+                </li>
+                <li class="t-step" data-reveal>
+                    <span class="t-step__year">2025</span>
+                    <h3 class="t-step__title">Test Mirror++</h3>
+                    <p>AURA refuse une question. Pour la première fois, l'équipe comprend qu'elle ne contrôle plus tout — et que c'est bien.</p>
+                </li>
+                <li class="t-step t-step--now" data-reveal>
+                    <span class="t-step__year">2026</span>
+                    <h3 class="t-step__title">Présentation publique</h3>
+                    <p>Vous êtes ici.<br /><span class="t-step__beat">// le futur s'écrit en ce moment</span></p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- ============ 05 · VISION (citation pleine page) ============ -->
+        <section class="vision" id="vision">
+            <div class="vision__bg" aria-hidden="true">
+                <video autoplay muted loop playsinline preload="metadata" poster="https://images.pexels.com/photos/2599244/pexels-photo-2599244.jpeg?auto=compress&cs=tinysrgb&w=1600">
+                    <source src="https://videos.pexels.com/video-files/3129957/3129957-hd_1920_1080_25fps.mp4" type="video/mp4" />
+                    <source src="https://videos.pexels.com/video-files/3163534/3163534-uhd_3840_2160_30fps.mp4" type="video/mp4" />
+                </video>
+                <div class="vision__bg-overlay"></div>
+            </div>
+
+            <blockquote class="vision__quote">
+                <span class="vision__mark">«</span>
+                <p>Nous n'avons pas créé un outil&nbsp;: nous avons invité un <em>nouveau type d'esprit</em> dans la pièce. À nous, désormais, d'être à la hauteur de la conversation.</p>
+                <footer>— Dr. Hana Reiko · Founder &amp; Chief Scientist</footer>
+            </blockquote>
+        </section>
+
+        <!-- ============ 06 · ACCESS (terminal interactif) ============ -->
+        <section class="access" id="access">
+            <header class="section-head">
+                <span class="section-head__index">05 / Access</span>
+                <h2 class="section-head__title">L'accès est <em>négocié</em>, pas vendu.</h2>
+                <p class="section-head__sub">AURA ne sera pas en boutique. Une centaine de collaborations sont ouvertes par cohorte trimestrielle — recherche, soin, art, gouvernance.</p>
+            </header>
+
+            <form class="terminal" id="accessForm" autocomplete="off" novalidate>
+                <div class="terminal__chrome">
+                    <span class="terminal__dot terminal__dot--r"></span>
+                    <span class="terminal__dot terminal__dot--y"></span>
+                    <span class="terminal__dot terminal__dot--g"></span>
+                    <span class="terminal__title">aura@orisync ~ /access/request</span>
+                </div>
+
+                <div class="terminal__body">
+                    <div class="terminal__line">
+                        <span class="terminal__prompt">orisync$</span>
+                        <span>aura --request-access</span>
+                    </div>
+
+                    <div class="terminal__line">
+                        <span class="terminal__prompt">name&gt;</span>
+                        <input type="text" name="name" required placeholder="Aurora Tanaka" />
+                    </div>
+                    <div class="terminal__line">
+                        <span class="terminal__prompt">email&gt;</span>
+                        <input type="email" name="email" required placeholder="aurora@lab.world" />
+                    </div>
+                    <div class="terminal__line">
+                        <span class="terminal__prompt">org&gt;</span>
+                        <input type="text" name="org" required placeholder="MIT Media Lab / Curie / SpaceX..." />
+                    </div>
+                    <div class="terminal__line">
+                        <span class="terminal__prompt">field&gt;</span>
+                        <select name="field" required>
+                            <option value="" disabled selected>— select use case —</option>
+                            <option>Research / Science</option>
+                            <option>Healthcare</option>
+                            <option>Art &amp; culture</option>
+                            <option>Public sector</option>
+                            <option>Aerospace / defense</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="terminal__line terminal__line--multi">
+                        <span class="terminal__prompt">message&gt;</span>
+                        <textarea name="message" rows="3" placeholder="Décrivez la collaboration que vous imaginez avec AURA..."></textarea>
+                    </div>
+
+                    <div class="terminal__actions">
+                        <button type="submit" class="terminal__submit">
+                            <span>EXECUTE</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <span class="terminal__hint">Cohort 04 — closes 09.07.2026</span>
+                    </div>
+
+                    <pre class="terminal__output" id="terminalOutput"></pre>
+                </div>
+            </form>
+        </section>
+
+        <!-- ============ 07 · FOOTER ============ -->
+        <footer class="ground" id="ground">
+            <div class="ground__top">
+                <div class="ground__brand">
+                    <svg viewBox="0 0 32 32" class="ground__logo" aria-hidden="true">
+                        <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.5" />
+                        <circle cx="16" cy="16" r="4" fill="currentColor" />
+                    </svg>
+                    <div>
+                        <strong>ORISYNC</strong>
+                        <span>Synthetic minds, human responsibility.</span>
+                    </div>
+                </div>
+
+                <div class="ground__col">
+                    <span class="ground__head">// company</span>
+                    <a href="#">Manifesto</a>
+                    <a href="#">Research</a>
+                    <a href="#">Press kit</a>
+                    <a href="#">Careers</a>
+                </div>
+                <div class="ground__col">
+                    <span class="ground__head">// AURA</span>
+                    <a href="#">Capabilities</a>
+                    <a href="#">Ethics charter</a>
+                    <a href="#">Whitepaper</a>
+                    <a href="#">Live telemetry</a>
+                </div>
+                <div class="ground__col">
+                    <span class="ground__head">// signal</span>
+                    <a href="#">contact@orisync.lab</a>
+                    <a href="#">Tokyo · ORS-04</a>
+                    <a href="#">Lisbon · ORS-07</a>
+                    <a href="#">Reykjavík · ORS-12</a>
+                </div>
+            </div>
+
+            <pre class="ground__ascii" aria-hidden="true">
+   _____ _____ _____ _____ __ __ _____ _____ 
+  |     | __  |     |   __|  |  |   | |     |
+  |  |  |    -|-   -|__   |_   _| | | |   --|
+  |_____|__|__|_____|_____| |_| |_|___|_____|</pre>
+
+            <div class="ground__bottom">
+                <span>© 2026 Orisync Industries · Tous droits préservés à la conscience.</span>
+                <span class="ground__signal"><span class="dot"></span> live · 4.7 PHz · uptime 99.9997%</span>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- ============ SCRIPTS ============ -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+    <script type="module" src="js/aura.js"></script>
+    <script src="js/main.js" defer></script>
+</body>
+</html>
